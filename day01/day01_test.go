@@ -12,8 +12,8 @@ func TestExamples(t *testing.T) {
 		fn   func(string) (int, error)
 		want int
 	}{
-		{"part 1", "testdata/example.txt", Part1, 0},
-		// {"part 2", "testdata/example.txt", Part2, 0},
+		{"part 1", "testdata/example.txt", Part1, 186276},
+		{"part 2", "testdata/example.txt", Part2, 193050},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
