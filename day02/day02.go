@@ -2,34 +2,36 @@
 package day02
 
 import (
-	"slices"
+	"fmt"
 	"strings"
 
 	"github.com/brammitch/aoc-2026/internal/input"
 )
 
-var waypoints = [6]string{"r", "o", "y", "g", "b", "v"}
+const waypoints = "roygbv"
+const waypointCount = len(waypoints)
 
-// travelDistance returns the sum of the distance between each waypoint in the program
-func travelDistance(program []string) (int, error) {
+// travelDistance returns the sum of the distance between each waypoint in the program.
+func travelDistance(program string) (int, error) {
 	travel := 0
 
-	for _, p := range program {
-		// Determine the starting index (inclusive) for the waypoint sub-slice
-		waypointIndex := (travel % 6) + 1
-		exists := slices.Contains(waypoints[waypointIndex:], p)
-		if exists {
-			// If the next point is within the current sub-slice,
+	for _, r := range program {
+		// Determine the starting index (inclusive) for the waypoint substring
+		start := (travel % waypointCount) + 1
+		if index := strings.IndexRune(waypoints[start:], r); index >= 0 {
+			// If the next point is within the current substring,
 			// the distance traveled is equal to the index + 1
-			index := slices.Index(waypoints[waypointIndex:], p)
 			travel += index + 1
 		} else {
-			// If the next point is not in the current sub-slice,
-			// start from zero in a new waypoints slice and the
+			// If the next point is not in the current substring,
+			// start from zero in a new waypoints string and the
 			// distance traveled will be the index + 1 + the
-			// remainder of the previous waypoints slice
-			index := slices.Index(waypoints[:], p)
-			travel += index + 1 + len(waypoints) - waypointIndex
+			// remainder of the previous waypoints substring
+			index = strings.IndexRune(waypoints, r)
+			if index == -1 {
+				return 0, fmt.Errorf("%q is not a valid waypoint", r)
+			}
+			travel += index + 1 + waypointCount - start
 		}
 	}
 
@@ -39,46 +41,38 @@ func travelDistance(program []string) (int, error) {
 // Part1 solves the first half of the puzzle.
 func Part1(in string) (int, error) {
 	lines := input.Lines(in)
-	program := strings.Split(lines[0], "")
-	return travelDistance(program)
+	return travelDistance(lines[0])
 }
 
 // Part2 solves the second half of the puzzle.
 func Part2(in string) (int, error) {
 	lines := input.Lines(in)
-	program := strings.Split(lines[0], "")
+	program := lines[0]
 
 	// Create a frequency map
-	counts := make(map[string]int)
-	for _, p := range program {
-		counts[p]++
+	counts := make(map[rune]int)
+	for _, r := range program {
+		if !strings.ContainsRune(waypoints, r) {
+			return 0, fmt.Errorf("%q is not a valid waypoint", r)
+		}
+		counts[r]++
 	}
 
-	maximizedProgram := []string{}
+	var maximizedProgram strings.Builder
+	maximizedProgram.Grow(len(program))
 
-	start := waypoints[0]
+	start := rune(waypoints[0])
 	// Get the furthest point from the start to maximize the distance traveled,
 	// which is looping all the way back to the start
-	if counts[start] > 0 {
-		for i := 0; i < counts[start]; i++ {
-			maximizedProgram = append(maximizedProgram, start)
-		}
-		counts[start] = 0
-	}
+	maximizedProgram.WriteString(strings.Repeat(string(start), counts[start]))
 
 	// The next furthest point from the start would be the end,
 	// then going through the waypoints in reverse order for each
 	// subsequent point
-	for i := 5; i > 0; i-- {
-		point := waypoints[i]
-
-		if counts[point] > 0 {
-			for j := 0; j < counts[point]; j++ {
-				maximizedProgram = append(maximizedProgram, point)
-			}
-			counts[point] = 0
-		}
+	for i := waypointCount - 1; i > 0; i-- {
+		point := rune(waypoints[i])
+		maximizedProgram.WriteString(strings.Repeat(string(point), counts[point]))
 	}
 
-	return travelDistance(maximizedProgram)
+	return travelDistance(maximizedProgram.String())
 }
