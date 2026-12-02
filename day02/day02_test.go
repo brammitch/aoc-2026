@@ -1,0 +1,36 @@
+package day02
+
+import (
+	"os"
+	"testing"
+)
+
+func TestExamples(t *testing.T) {
+	tests := []struct {
+		name string
+		file string
+		fn   func(string) (int, error)
+		want int
+	}{
+		{"part 1 example 1", "testdata/example1.txt", Part1, 16},
+		{"part 1 example 2", "testdata/example2.txt", Part1, 11},
+		{"part 1 example 3", "testdata/example3.txt", Part1, 30},
+		{"part 1 example 4", "testdata/example4.txt", Part1, 35},
+		// {"part 2", "testdata/example.txt", Part2, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in, err := os.ReadFile(tt.file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := tt.fn(string(in))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("got %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
