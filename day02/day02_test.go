@@ -16,7 +16,10 @@ func TestExamples(t *testing.T) {
 		{"part 1 example 2", "testdata/example2.txt", Part1, 11},
 		{"part 1 example 3", "testdata/example3.txt", Part1, 30},
 		{"part 1 example 4", "testdata/example4.txt", Part1, 35},
-		// {"part 2", "testdata/example.txt", Part2, 0},
+		{"part 2 example 5", "testdata/example5.txt", Part2, 32},
+		{"part 2 example 6", "testdata/example6.txt", Part2, 33},
+		{"part 2 example 7", "testdata/example7.txt", Part2, 55},
+		{"part 2 example 8", "testdata/example8.txt", Part2, 103},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
