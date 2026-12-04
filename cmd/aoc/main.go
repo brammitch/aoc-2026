@@ -12,6 +12,7 @@ import (
 
 	"github.com/brammitch/aoc-2026/day01"
 	"github.com/brammitch/aoc-2026/day02"
+	"github.com/brammitch/aoc-2026/day03"
 )
 
 type solver func(input string) (int, error)
@@ -20,6 +21,7 @@ type solver func(input string) (int, error)
 var days = map[int][2]solver{
 	1: {day01.Part1, day01.Part2},
 	2: {day02.Part1, day02.Part2},
+	3: {day03.Part1, day03.Part2},
 }
 
 func main() {
