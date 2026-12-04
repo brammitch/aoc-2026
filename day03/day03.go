@@ -5,79 +5,84 @@ import (
 	"github.com/brammitch/aoc-2026/internal/input"
 )
 
-type Point struct {
-	X, Y int
+// point represents x and y on a grid.
+type point struct {
+	x, y int
 }
 
-type Grid [][]rune
+// grid is a matrix starting at 0, 0 in the top left and increasing as it moves down and right.
+type grid [][]rune
 
-func (g Grid) ValidPoint(p Point) bool {
-	return p.Y >= 0 && p.X >= 0 && p.Y < len(g) && p.X < len(g)
+// validPoint reports whether a point can exist within a grid.
+func (g grid) validPoint(p point) bool {
+	return p.y >= 0 && p.x >= 0 && p.y < len(g) && p.x < len(g[0])
 }
 
-func (g Grid) At(p Point) rune {
-	return g[p.Y][p.X]
+// at returns the rune in the grid at the given point.
+func (g grid) at(p point) rune {
+	return g[p.y][p.x]
 }
 
-func linesToGrid(rows []string) Grid {
-	rowCount := len(rows)
-	colCount := len(rows[0])
+// validPointAt reports whether the given point is valid, and represents the given rune.
+func (g grid) validPointAt(p point, r rune) bool {
+	return g.validPoint(p) && g.at(p) == r
+}
 
-	// Create a g of runes to represent the forest
-	g := make(Grid, rowCount)
-	for i := range rowCount {
-		g[i] = make([]rune, colCount)
-
-		for j, r := range rows[i] {
-			g[i][j] = r
-		}
+// linesToGrid takes []string and converts it to a grid of runes.
+func linesToGrid(rows []string) grid {
+	g := make(grid, len(rows))
+	for i, row := range rows {
+		g[i] = []rune(row)
 	}
 
 	return g
 }
 
-func findGridSquares(g Grid, count *int) {
-	topLeft := Point{X: 0, Y: 0}
+// countGridSquares counts perfect squares in a grid.
+func countGridSquares(g grid) int {
+	count := 0
 
 	for y, row := range g {
 		for x := range row {
 			if g[y][x] == '#' {
-				topLeft = Point{X: x, Y: y}
+				topLeft := point{x: x, y: y}
 
 				// Find matching '#' on the same row
 				nextX := x + 1
-				if len(row) > nextX {
-					// Search the subGrid
-					findSubGridSquares(g, count, topLeft, row, nextX, y)
-				}
+				// Search the subGrid
+				count += countSubGridSquares(g, topLeft, row, nextX, y)
 			}
 		}
 	}
+
+	return count
 }
 
-func findSubGridSquares(g Grid, count *int, topLeft Point, row []rune, nextX, y int) {
-	topRight := Point{X: 0, Y: 0}
-	bottomLeft := Point{X: 0, Y: 0}
-	bottomRight := Point{X: 0, Y: 0}
+// countSubGridSquares starts at the topLeft point of a grid to find perfect squares.
+func countSubGridSquares(g grid, topLeft point, row []rune, nextX, y int) int {
+	count := 0
 
 	for x2, r := range row[nextX:] {
 		if r == '#' {
-			topRight = Point{X: nextX + x2, Y: y}
+			topRight := point{x: nextX + x2, y: y}
 			// Find the distance between the two X points on the row
-			distance := topRight.X - topLeft.X
+			distance := topRight.x - topLeft.x
 			// Create the theoretical bottomRight and bottomLeft points,
 			// if this is indeed a square
-			bottomLeft = Point{X: topLeft.X, Y: topLeft.Y + distance}
-			bottomRight = Point{X: topRight.X, Y: topRight.Y + distance}
-			if g.ValidPoint(bottomLeft) && g.ValidPoint(bottomRight) && g.At(bottomLeft) == '#' && g.At(bottomRight) == '#' {
-				*count += 1
+			bottomLeft := point{x: topLeft.x, y: topLeft.y + distance}
+			bottomRight := point{x: topRight.x, y: topRight.y + distance}
+			if g.validPointAt(bottomLeft, '#') && g.validPointAt(bottomRight, '#') {
+				count++
 			}
 		}
 	}
+
+	return count
 }
 
-func findRotatedGridSquares(g Grid, count *int) {
-	top := Point{X: 0, Y: 0}
+// countRotatedGridSquares counts rotated squares in a grid.
+func countRotatedGridSquares(g grid) int {
+	count := 0
 
 	for y, row := range g {
 		for x := range row {
@@ -87,32 +92,35 @@ func findRotatedGridSquares(g Grid, count *int) {
 			// It also cannot be on the last row
 			isLastRow := y == len(g)-1
 			if g[y][x] == '#' && !isFirstCol && !isLastCol && !isLastRow {
-				top = Point{X: x, Y: y}
+				top := point{x: x, y: y}
 				// Get the distance from the X to the remainder of the column,
 				// and from Y to the remainder of the rows, since that would
 				// be the maximum area to search for rotated squares
 				maxDistance := max(len(row)-x, len(g)-y)
-				findRotatedSubGridSquares(g, count, top, maxDistance)
+				count += countRotatedSubGridSquares(g, top, maxDistance)
 			}
 		}
 	}
+
+	return count
 }
 
-func findRotatedSubGridSquares(g Grid, count *int, top Point, maxDistance int) {
-	right := Point{X: 0, Y: 0}
-	bottom := Point{X: 0, Y: 0}
-	left := Point{X: 0, Y: 0}
+// countRotatedSubGridSquares starts at the top point of a grid to find rotated squares.
+func countRotatedSubGridSquares(g grid, top point, maxDistance int) int {
+	count := 0
 
 	for i := 1; i < maxDistance; i++ {
 		for j := 1; j < maxDistance; j++ {
-			right = Point{X: top.X + i, Y: top.Y + j}
-			bottom = Point{X: right.X - j, Y: right.Y + i}
-			left = Point{X: top.X - j, Y: top.Y + i}
-			if g.ValidPoint(right) && g.ValidPoint(bottom) && g.ValidPoint(left) && g.At(right) == '#' && g.At(bottom) == '#' && g.At(left) == '#' {
-				*count += 1
+			right := point{x: top.x + i, y: top.y + j}
+			bottom := point{x: right.x - j, y: right.y + i}
+			left := point{x: top.x - j, y: top.y + i}
+			if g.validPointAt(right, '#') && g.validPointAt(bottom, '#') && g.validPointAt(left, '#') {
+				count++
 			}
 		}
 	}
+
+	return count
 }
 
 // Part1 solves the first half of the puzzle.
@@ -120,10 +128,7 @@ func Part1(in string) (int, error) {
 	lines := input.Lines(in)
 	g := linesToGrid(lines)
 
-	squareCount := 0
-	findGridSquares(g, &squareCount)
-
-	return squareCount, nil
+	return countGridSquares(g), nil
 }
 
 // Part2 solves the second half of the puzzle.
@@ -131,9 +136,5 @@ func Part2(in string) (int, error) {
 	lines := input.Lines(in)
 	g := linesToGrid(lines)
 
-	squareCount := 0
-	findGridSquares(g, &squareCount)
-	findRotatedGridSquares(g, &squareCount)
-
-	return squareCount, nil
+	return countGridSquares(g) + countRotatedGridSquares(g), nil
 }
