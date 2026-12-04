@@ -2,8 +2,6 @@
 package day03
 
 import (
-	"errors"
-
 	"github.com/brammitch/aoc-2026/internal/input"
 )
 
@@ -78,6 +76,45 @@ func findSubGridSquares(g Grid, count *int, topLeft Point, row []rune, nextX, y 
 	}
 }
 
+func findRotatedGridSquares(g Grid, count *int) {
+	top := Point{X: 0, Y: 0}
+
+	for y, row := range g {
+		for x := range row {
+			// The top of the rotated square cannot be the first column on a row, nor the last
+			isFirstCol := x == 0
+			isLastCol := x == len(row)-1
+			// It also cannot be on the last row
+			isLastRow := y == len(g)-1
+			if g[y][x] == '#' && !isFirstCol && !isLastCol && !isLastRow {
+				top = Point{X: x, Y: y}
+				// Get the distance from the X to the remainder of the column,
+				// and from Y to the remainder of the rows, since that would
+				// be the maximum area to search for rotated squares
+				maxDistance := max(len(row)-x, len(g)-y)
+				findRotatedSubGridSquares(g, count, top, maxDistance)
+			}
+		}
+	}
+}
+
+func findRotatedSubGridSquares(g Grid, count *int, top Point, maxDistance int) {
+	right := Point{X: 0, Y: 0}
+	bottom := Point{X: 0, Y: 0}
+	left := Point{X: 0, Y: 0}
+
+	for i := 1; i < maxDistance; i++ {
+		for j := 1; j < maxDistance; j++ {
+			right = Point{X: top.X + i, Y: top.Y + j}
+			bottom = Point{X: right.X - j, Y: right.Y + i}
+			left = Point{X: top.X - j, Y: top.Y + i}
+			if g.ValidPoint(right) && g.ValidPoint(bottom) && g.ValidPoint(left) && g.At(right) == '#' && g.At(bottom) == '#' && g.At(left) == '#' {
+				*count += 1
+			}
+		}
+	}
+}
+
 // Part1 solves the first half of the puzzle.
 func Part1(in string) (int, error) {
 	lines := input.Lines(in)
@@ -91,5 +128,12 @@ func Part1(in string) (int, error) {
 
 // Part2 solves the second half of the puzzle.
 func Part2(in string) (int, error) {
-	return 0, errors.New("not implemented")
+	lines := input.Lines(in)
+	g := linesToGrid(lines)
+
+	squareCount := 0
+	findGridSquares(g, &squareCount)
+	findRotatedGridSquares(g, &squareCount)
+
+	return squareCount, nil
 }
