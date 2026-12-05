@@ -96,8 +96,8 @@ func countRotatedGridSquares(g grid) int {
 				// Get the distance from the X to the remainder of the column,
 				// and from Y to the remainder of the rows, since that would
 				// be the maximum area to search for rotated squares
-				maxDistance := max(len(row)-x, len(g)-y)
-				count += countRotatedSubGridSquares(g, top, maxDistance)
+				maxOffsetX, maxOffsetY := len(row)-x, len(g)-y
+				count += countRotatedSubGridSquares(g, top, maxOffsetX, maxOffsetY)
 			}
 		}
 	}
@@ -106,11 +106,14 @@ func countRotatedGridSquares(g grid) int {
 }
 
 // countRotatedSubGridSquares starts at the top point of a grid to find rotated squares.
-func countRotatedSubGridSquares(g grid, top point, maxDistance int) int {
+func countRotatedSubGridSquares(g grid, top point, maxOffsetX, maxOffsetY int) int {
 	count := 0
+	leftLimit := top.x
 
-	for i := 1; i < maxDistance; i++ {
-		for j := 1; j < maxDistance; j++ {
+	for i := 1; i < maxOffsetX; i++ {
+		bottomLimit := maxOffsetY - 1 - i
+		maxJ := min(leftLimit, bottomLimit)
+		for j := 1; j <= maxJ; j++ {
 			right := point{x: top.x + i, y: top.y + j}
 			bottom := point{x: right.x - j, y: right.y + i}
 			left := point{x: top.x - j, y: top.y + i}
